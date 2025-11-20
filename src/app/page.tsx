@@ -1,65 +1,84 @@
-import Image from "next/image";
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
 
 export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+  {/* fade transition */}
+  const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [showContent, setShowContent] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setLoading(false);
+      setTimeout(() => setShowContent(true), 300);
+    }, 2000);
+
+    const progressTimer = setInterval(() => {
+      setProgress((prev) => (prev < 100 ? prev + 10 : 100));
+    }, 200);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(progressTimer);
+    };
+  }, []);
+
+  {/* progress bar */}
+  if (loading) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen bg-black space-y-6">
+        {/* loading GIF */}
+        <img
+          src="https://i.gifer.com/JxVj.gif"
+          alt="Loading..."
+          className="w-32 h-32 object-contain"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+
+        {/* white color progress bar */}
+        <Progress
+          value={progress}
+          className="w-[20%] bg-white/20 [&>div]:bg-white"
+        />
+      </div>
+    );
+  }
+
+  return (
+    // main
+    <main
+      className={`text-center p-75 space-y-6 transition-opacity duration-1000 ${
+        showContent ? "opacity-100" : "opacity-0"
+      }`}
+    >
+      {/* welcome message */},
+      <h1 className="text-4xl md:text-5xl font-bold text-white drop-shadow-[0_0_10px_#00f0ff]">
+        Welcome!
+      </h1>
+
+      {/* button section with link */},
+      <div className="flex justify-center flex-wrap gap-4 mt-8">
+        {[
+          { label: "About", href: "/about" },
+          { label: "Education", href: "/education" },
+          { label: "Favorite", href: "/favorite" },
+          { label: "Hobbies", href: "/hobbies" },
+          { label: "Contact", href: "/contact" },
+        ].map(({ label, href }) => (
+          <Link key={label} href={href}>
+            <Button
+              className="bg-[#0d0d0d] text-[#00f0ff] border-2 border-[#00f0ff] 
+                         rounded-md px-6 py-3 font-mono 
+                         shadow-[0_0_10px_#00f0ff] hover:bg-[#00f0ff] hover:text-black 
+                         transition-transform hover:scale-105"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              {label}
+            </Button>
+          </Link>
+        ))}
+      </div>
+    </main>
   );
 }
